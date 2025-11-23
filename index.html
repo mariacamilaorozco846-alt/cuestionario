@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cuestionario de Hardware y Redes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f2f2f2;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+        h2, h3 {
+            text-align: center;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background: #007bff;
+            color: white;
+        }
+        .hidden {
+            display: none;
+        }
+        .option {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .result {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+        .correct { background:#d4edda; }
+        .incorrect { background:#f8d7da; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Cuestionario de Hardware y Redes</h2>
+
+        <div id="login">
+            <label>Ingresa tu nombre:</label>
+            <input type="text" id="nombre" placeholder="Nombre del estudiante" style="width:100%; padding:10px; margin-top:10px;">
+            <button onclick="iniciarCuestionario()">Iniciar Cuestionario</button>
+        </div>
+
+        <div id="quiz" class="hidden">
+            <h3 id="bienvenida"></h3>
+            <div id="pregunta"></div>
+            <div id="opciones"></div>
+            <button onclick="siguientePregunta()">Siguiente</button>
+        </div>
+
+        <div id="resultadoFinal" class="hidden"></div>
+    </div>
+
+    <script>
+        const bancoPreguntas = [
+            {
+                pregunta: "¿Cuál es la función principal de un router?",
+                opciones: ["Almacenar datos permanentemente", "Interconectar redes y dirigir el tráfico", "Convertir voltajes", "Enfriar componentes"],
+                correcta: 1
+            },
+            {
+                pregunta: "¿Qué componente se considera el cerebro del computador?",
+                opciones: ["RAM", "Procesador (CPU)", "Disco duro", "Fuente de poder"],
+                correcta: 1
+            },
+            {
+                pregunta: "¿Cuál es la unidad de medida de la velocidad de transferencia en una red?",
+                opciones: ["Mbps", "GHz", "RPM", "mAh"],
+                correcta: 0
+            },
+            {
+                pregunta: "¿Qué tipo de cable se usa comúnmente en redes LAN?",
+                opciones: ["HDMI", "UTP", "VGA", "USB"],
+                correcta: 1
+            },
+            {
+                pregunta: "¿Cuál de los siguientes es un dispositivo de almacenamiento?",
+                opciones: ["Switch", "Router", "SSD", "Firewall"],
+                correcta: 2
+            }
+        ];
+
+        let preguntasSeleccionadas = [];
+        let indice = 0;
+        let correctas = 0;
+        let respuestas = [];
+
+        function iniciarCuestionario() {
+            const nombre = document.getElementById("nombre").value;
+            if(nombre.trim() === ""){
+                alert("Por favor ingresa tu nombre.");
+                return;
+            }
+
+            document.getElementById("login").classList.add("hidden");
+            document.getElementById("quiz").classList.remove("hidden");
+            document.getElementById("bienvenida").innerText = "Hola " + nombre + ", responde las siguientes preguntas:";
+
+            preguntasSeleccionadas = Array.from({length: 10}, () => bancoPreguntas[Math.floor(Math.random()*bancoPreguntas.length)]);
+            mostrarPregunta();
+        }
+
+        function mostrarPregunta() {
+            const p = preguntasSeleccionadas[indice];
+            document.getElementById("pregunta").innerText = (indice+1) + ". " + p.pregunta;
+
+            let opcionesHTML = "";
+            p.opciones.forEach((op, i) => {
+                opcionesHTML += `
+                    <div class='option'>
+                        <input type='radio' name='opcion' value='${i}'> ${op}
+                    </div>`;
+            });
+            document.getElementById("opciones").innerHTML = opcionesHTML;
+        }
+
+        function siguientePregunta() {
+            const seleccion = document.querySelector("input[name='opcion']:checked");
+            if(!seleccion){
+                alert("Selecciona una opción.");
+                return;
+            }
+
+            const valor = parseInt(seleccion.value);
+            respuestas.push({
+                pregunta: preguntasSeleccionadas[indice].pregunta,
+                correcta: preguntasSeleccionadas[indice].correcta,
+                elegida: valor,
+                opciones: preguntasSeleccionadas[indice].opciones
+            });
+
+            if(valor === preguntasSeleccionadas[indice].correcta) correctas++;
+
+            indice++;
+
+            if(indice < 10){
+                mostrarPregunta();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            document.getElementById("quiz").classList.add("hidden");
+            const cont = document.getElementById("resultadoFinal");
+            cont.classList.remove("hidden");
+
+            let html = `<h3>Resultados</h3>
+                        <p>Aciertos: ${correctas} / 10</p>`;
+
+            respuestas.forEach((r, i) => {
+                html += `
+                    <div class='result ${r.correcta === r.elegida ? "correct" : "incorrect"}'>
+                        <strong>${i+1}. ${r.pregunta}</strong><br>
+                        Tu respuesta: ${r.opciones[r.elegida]}<br>
+                        Correcta: ${r.opciones[r.correcta]}
+                    </div>
+                `;
+            });
+            cont.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
